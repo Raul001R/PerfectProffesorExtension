@@ -8,7 +8,7 @@ document.addEventListener("mouseup", () =>{
     }   
 })
 
-// setting up function that HandlesMEssages and only sendsresponse if the message sent matches need-name
+// setting up function that HandlesMessages and only sends response if the message sent matches need-name
 function handleMessages(message, sender, sendResponse) {
     if(message !== "need-name") return;
         sendResponse(profName);
