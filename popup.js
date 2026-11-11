@@ -5,9 +5,12 @@ const tabs = await chrome.tabs.query({ active: true, currentWindow: true});
 const target = tabs[0].id; 
 const profName = await chrome.tabs.sendMessage(target,"need-name");
 console.log(profName);
-chrome.runtime.sendMessage(profName);
-const myElement = document.getElementById("ProfName");
-myElement.textContent = profName;
+const myElement1 = document.getElementById("ProfName");
+myElement1.textContent = profName;
+const Rating = await chrome.runtime.sendMessage({name:profName,action:"need-rating"})
+console.log(Rating);
+const myElement2 = document.getElementById("Rating");
+myElement2.textContent = Rating;
 }
 
 passingMessage();

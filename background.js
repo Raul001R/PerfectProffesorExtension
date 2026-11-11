@@ -2,14 +2,15 @@ console.log("background worker loaded");
 
 
 
-chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener( (message, sender, sendResponse) => {
+        async function apicalls(){
     const options = {
         method : "POST",
         headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({
                     query:
                     "query NewSearchTeachersQuery(\n  $query: TeacherSearchQuery!\n  $count: Int\n  $includeCompare: Boolean!\n) {\n  newSearch {\n    teachers(query: $query, first: $count) {\n      didFallback\n      edges {\n        cursor\n        node {\n          id\n          legacyId\n          firstName\n          lastName\n          department\n          departmentId\n          school {\n            legacyId\n            name\n            id\n          }\n          ...CompareProfessorsColumn_teacher @include(if: $includeCompare)\n        }\n      }\n    }\n  }\n}\n\nfragment CompareProfessorsColumn_teacher on Teacher {\n  id\n  legacyId\n  firstName\n  lastName\n  school {\n    legacyId\n    name\n    id\n  }\n  department\n  departmentId\n  avgRating\n  avgDifficulty\n  numRatings\n  wouldTakeAgainPercentRounded\n  mandatoryAttendance {\n    yes\n    no\n    neither\n    total\n  }\n  takenForCredit {\n    yes\n    no\n    neither\n    total\n  }\n  ...NoRatingsArea_teacher\n  ...RatingDistributionWrapper_teacher\n}\n\nfragment NoRatingsArea_teacher on Teacher {\n  lastName\n  ...RateTeacherLink_teacher\n}\n\nfragment RateTeacherLink_teacher on Teacher {\n  legacyId\n  numRatings\n  lockStatus\n}\n\nfragment RatingDistributionChart_ratingsDistribution on ratingsDistribution {\n  r1\n  r2\n  r3\n  r4\n  r5\n}\n\nfragment RatingDistributionWrapper_teacher on Teacher {\n  ...NoRatingsArea_teacher\n  ratingsDistribution {\n    total\n    ...RatingDistributionChart_ratingsDistribution\n  }\n}\n",
-                variables: {query: {text: message, schoolID: "U2Nob29sLTEwODI="}, count: 10, includeCompare: false},
+                variables: {query: {text: message.name, schoolID: "U2Nob29sLTEwODI="}, count: 10, includeCompare: false},
                 operationName: "NewSearchTeachersQuery"
                 })
     };
@@ -27,10 +28,18 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
             variables:{id: (data.data.newSearch.teachers.edges[0].node.id)},
             operationName: "TeacherRatingsPageQuery"
             })
-    };
+        }
+    
     console.log("reached second fetch");
-    const response2 =await fetch("https://www.ratemyprofessors.com/graphql",options2);
+    const response2 = await fetch("https://www.ratemyprofessors.com/graphql",options2);
     console.log(response2.status);
     const data2 = await response2.json();
     console.log(data2);
+    console.log(data2.data.node.avgRating);
+    if (message.action == "need-rating"){
+    sendResponse(data2.data.node.avgRating);
+    }
+}
+apicalls();
+return true;
 })
