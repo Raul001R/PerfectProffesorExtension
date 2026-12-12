@@ -5,12 +5,20 @@ const tabs = await chrome.tabs.query({ active: true, currentWindow: true});
 const target = tabs[0].id; 
 const profName = await chrome.tabs.sendMessage(target,"need-name");
 console.log(profName);
+const node = await chrome.runtime.sendMessage(profName);
 const myElement1 = document.getElementById("ProfName");
 myElement1.textContent = profName;
-const Rating = await chrome.runtime.sendMessage({name:profName,action:"need-rating"})
+const Rating = node.avgRating;
 console.log(Rating);
 const myElement2 = document.getElementById("Rating");
 myElement2.textContent = Rating;
+const Difficulty = node.avgDifficulty;
+console.log(Difficulty);
+const myElement3 = document.getElementById("Difficulty");
+myElement3.textContent = Difficulty;
+const wouldTakeAgain = node.wouldTakeAgainPercent.toFixed(2) + "%";
+const myElement4 = document.getElementById("wouldTakeAgain")
+myElement4.textContent = wouldTakeAgain;
 }
 
 passingMessage();
