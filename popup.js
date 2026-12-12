@@ -9,6 +9,8 @@ const node = await chrome.runtime.sendMessage(profName);
 const myElement1 = document.getElementById("ProfName");
 myElement1.textContent = profName;
 const Rating = node.avgRating;
+const starsFill = document.getElementById("starsFill");
+starsFill.style.width = (Rating / 5 * 100) + "%";
 console.log(Rating);
 const myElement2 = document.getElementById("Rating");
 myElement2.textContent = Rating;
